@@ -1,15 +1,12 @@
-
 name: React CI CD Pipeline
 
 on:
   push:
     branches:
       - main
-
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -18,41 +15,33 @@ permissions:
 jobs:
   build-and-deploy:
     name: Build and Deploy React App
-
     runs-on: [self-hosted, Windows, X64]
 
     steps:
-      # 1. Checkout source code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Setup Node
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      # 3. Install dependencies
       - name: Install Dependencies
         run: npm ci
 
-      # 4. Run lint
       - name: Run Lint
         run: npm run lint
 
-      # 5. Build React project
       - name: Build React Project
         run: npm run build
 
-      # 6. Create destination folder
       - name: Create Deployment Folder
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force `
             -Path "C:\Users\MDP\Desktop\New folder"
 
-      # 7. Deploy build files
       - name: Deploy to Windows Folder
         shell: powershell
         run: |
@@ -75,7 +64,6 @@ jobs:
           Write-Host "Deployment successful!"
           exit 0
 
-      # 8. Send Success Email
       - name: Send Success Email
         if: success() && github.event_name != 'pull_request'
         uses: dawidd6/action-send-mail@v3
@@ -87,7 +75,7 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "SUCCESS: React Deployment Completed"
           to: ${{ secrets.MAIL_TO }}
-          from: ${{ secrets.MAIL_USERNAME }}
+          from: "React CI/CD <${{ secrets.MAIL_USERNAME }}>"
           body: |
             Hello,
 
@@ -102,7 +90,6 @@ jobs:
             Your application files are available in:
             C:\Users\MDP\Desktop\New folder
 
-      # 9. Send Failure Email
       - name: Send Failure Email
         if: failure() && github.event_name != 'pull_request'
         uses: dawidd6/action-send-mail@v3
@@ -114,7 +101,7 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "FAILED: React CI/CD Pipeline"
           to: ${{ secrets.MAIL_TO }}
-          from: ${{ secrets.MAIL_USERNAME }}
+          from: "React CI/CD <${{ secrets.MAIL_USERNAME }}>"
           body: |
             Hello,
 
