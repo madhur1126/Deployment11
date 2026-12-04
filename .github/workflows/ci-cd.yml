@@ -71,11 +71,14 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
-          username: "yourgmail@gmail.com"
-          password: "YOUR_16_CHARACTER_APP_PASSWORD"
-          subject: "SUCCESS: React Deployment Completed"
-          to: "madhurrajput770@gmail.com"
+
+          username: "MADHUR_BALI_GMAIL_ADDRESS"
+          password: "MADHUR_BALI_APP_PASSWORD"
+
+          from: "Madhur Bali <MADHUR_BALI_GMAIL_ADDRESS>"
           to: "madhurrajput770@gmail.com, mankubhirani@gmail.com, juli.mppkvvcl@gmail.com"
+
+          subject: "SUCCESS: React Deployment Completed"
           body: |
             Hello,
 
