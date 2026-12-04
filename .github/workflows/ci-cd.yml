@@ -1,0 +1,72 @@
+
+name: React CI CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy React App
+
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install dependencies
+      - name: Install Dependencies
+        run: npm ci
+
+      # 4. Run lint
+      - name: Run Lint
+        run: npm run lint
+
+      # 5. Build React project
+      - name: Build React Project
+        run: npm run build
+
+      # 6. Create destination folder
+      - name: Create Deployment Folder
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force `
+            -Path "C:\Users\MDP\Desktop\New folder"
+
+      # 7. Deploy build files
+      - name: Deploy to Windows Folder
+        shell: powershell
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "dist"
+          $destination = "C:\Users\MDP\Desktop\New folder"
+
+          if (!(Test-Path $source)) {
+            throw "Build folder not found!"
+          }
+
+          robocopy $source $destination /MIR
+
+          if ($LASTEXITCODE -ge 8) {
+            throw "Deployment failed!"
+          }
+
+          Write-Host "Deployment successful!"
