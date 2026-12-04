@@ -1,12 +1,15 @@
+
 name: React CI CD Pipeline
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
@@ -15,34 +18,47 @@ permissions:
 jobs:
   build-and-deploy:
     name: Build and Deploy React App
+
     runs-on: [self-hosted, Windows, X64]
 
     steps:
+      # 1. Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # 3. Install Dependencies
       - name: Install Dependencies
         run: npm ci
 
+      # 4. Run Lint
       - name: Run Lint
         run: npm run lint
 
+      # 5. Build React Project
       - name: Build React Project
         run: npm run build
 
+      # 6. Create Deployment Folder
       - name: Create Deployment Folder
+        if: github.event_name != 'pull_request'
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force `
-            -Path "C:\Users\MDP\Desktop\New folder"
+          $destination = "C:\Users\MDP\Desktop\New folder"
 
+          New-Item -ItemType Directory -Force -Path $destination
+
+          Write-Host "Deployment folder is ready."
+
+      # 7. Deploy React Build
       - name: Deploy to Windows Folder
+        if: github.event_name != 'pull_request'
         shell: powershell
         run: |
           $source = Join-Path $env:GITHUB_WORKSPACE "dist"
@@ -53,6 +69,7 @@ jobs:
           }
 
           robocopy $source $destination /MIR
+
           $robocopyExitCode = $LASTEXITCODE
 
           Write-Host "Robocopy Exit Code: $robocopyExitCode"
@@ -62,8 +79,10 @@ jobs:
           }
 
           Write-Host "Deployment successful!"
+
           exit 0
 
+      # 8. Send Success Email
       - name: Send Success Email
         if: success() && github.event_name != 'pull_request'
         uses: dawidd6/action-send-mail@v3
@@ -72,13 +91,14 @@ jobs:
           server_port: 465
           secure: true
 
-          username: "MADHUR_BALI_GMAIL_ADDRESS"
-          password: "MADHUR_BALI_APP_PASSWORD"
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
 
-          from: "Madhur Bali <MADHUR_BALI_GMAIL_ADDRESS>"
-          to: "madhurrajput770@gmail.com, mankubhirani@gmail.com, juli.mppkvvcl@gmail.com"
+          from: "React CI/CD <${{ secrets.MAIL_USERNAME }}>"
+          to: ${{ secrets.MAIL_TO }}
 
           subject: "SUCCESS: React Deployment Completed"
+
           body: |
             Hello,
 
@@ -88,7 +108,15 @@ jobs:
             Branch: ${{ github.ref_name }}
             Commit: ${{ github.sha }}
 
+            Deployment Path:
+            C:\Users\MDP\Desktop\New folder
+
             Status: SUCCESS
+
+            Regards,
+            React CI/CD Pipeline
+
+      # 9. Send Failure Email
       - name: Send Failure Email
         if: failure() && github.event_name != 'pull_request'
         uses: dawidd6/action-send-mail@v3
@@ -96,11 +124,15 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
+
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "FAILED: React CI/CD Pipeline"
-          to: ${{ secrets.MAIL_TO }}
+
           from: "React CI/CD <${{ secrets.MAIL_USERNAME }}>"
+          to: ${{ secrets.MAIL_TO }}
+
+          subject: "FAILED: React CI/CD Pipeline"
+
           body: |
             Hello,
 
@@ -110,7 +142,11 @@ jobs:
             Branch: ${{ github.ref_name }}
             Commit: ${{ github.sha }}
 
+            Please check GitHub Actions logs:
+
+            https://github.com/${{ github.repository }}/actions
+
             Status: FAILED
 
-            Please check GitHub Actions logs:
-            https://github.com/${{ github.repository }}/actions
+            Regards,
+            React CI/CD Pipeline
