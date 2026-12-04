@@ -87,7 +87,7 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "SUCCESS: React Deployment Completed"
           to: ${{ secrets.MAIL_TO }}
-          from: GitHub CI/CD Pipeline
+          from: ${{ secrets.MAIL_USERNAME }}
           body: |
             Hello,
 
@@ -114,7 +114,7 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "FAILED: React CI/CD Pipeline"
           to: ${{ secrets.MAIL_TO }}
-          from: GitHub CI/CD Pipeline
+          from: ${{ secrets.MAIL_USERNAME }}
           body: |
             Hello,
 
