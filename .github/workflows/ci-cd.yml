@@ -1,4 +1,3 @@
-
 name: React CI CD Pipeline
 
 on:
@@ -85,6 +84,7 @@ jobs:
       # 8. Send Success Email
       - name: Send Success Email
         if: success() && github.event_name != 'pull_request'
+        continue-on-error: true
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
@@ -119,6 +119,7 @@ jobs:
       # 9. Send Failure Email
       - name: Send Failure Email
         if: failure() && github.event_name != 'pull_request'
+        continue-on-error: true
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
