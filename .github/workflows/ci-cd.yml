@@ -71,11 +71,11 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
+          username: "yourgmail@gmail.com"
+          password: "YOUR_16_CHARACTER_APP_PASSWORD"
           subject: "SUCCESS: React Deployment Completed"
-          to: ${{ secrets.MAIL_TO }}
-          from: "React CI/CD <${{ secrets.MAIL_USERNAME }}>"
+          to: "madhurrajput770@gmail.com"
+          to: "madhurrajput770@gmail.com, mankubhirani@gmail.com, juli.mppkvvcl@gmail.com"
           body: |
             Hello,
 
@@ -86,10 +86,6 @@ jobs:
             Commit: ${{ github.sha }}
 
             Status: SUCCESS
-
-            Your application files are available in:
-            C:\Users\MDP\Desktop\New folder
-
       - name: Send Failure Email
         if: failure() && github.event_name != 'pull_request'
         uses: dawidd6/action-send-mail@v3
