@@ -64,9 +64,67 @@ jobs:
           }
 
           robocopy $source $destination /MIR
+          $robocopyExitCode = $LASTEXITCODE
 
-          if ($LASTEXITCODE -ge 8) {
+          Write-Host "Robocopy Exit Code: $robocopyExitCode"
+
+          if ($robocopyExitCode -ge 8) {
             throw "Deployment failed!"
           }
 
           Write-Host "Deployment successful!"
+          exit 0
+
+      # 8. Send Success Email
+      - name: Send Success Email
+        if: success() && github.event_name != 'pull_request'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "SUCCESS: React Deployment Completed"
+          to: ${{ secrets.MAIL_TO }}
+          from: GitHub CI/CD Pipeline
+          body: |
+            Hello,
+
+            Your React application has been deployed successfully!
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+
+            Status: SUCCESS
+
+            Your application files are available in:
+            C:\Users\MDP\Desktop\New folder
+
+      # 9. Send Failure Email
+      - name: Send Failure Email
+        if: failure() && github.event_name != 'pull_request'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "FAILED: React CI/CD Pipeline"
+          to: ${{ secrets.MAIL_TO }}
+          from: GitHub CI/CD Pipeline
+          body: |
+            Hello,
+
+            Your React CI/CD pipeline has failed.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+
+            Status: FAILED
+
+            Please check GitHub Actions logs:
+            https://github.com/${{ github.repository }}/actions
